@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    
+    strategy:
+      matrix:
+        os: [ubuntu-latest, ubuntu-20.04]
+        compiler: [gcc, clang]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential
+    
+    - name: Set compiler
+      run: |
+        if [ "${{ matrix.compiler }}" = "clang" ]; then
+          echo "CC=clang" >> $GITHUB_ENV
+        else
+          echo "CC=gcc" >> $GITHUB_ENV
+        fi
+    
+    - name: Build library
+      run: |
+        make clean
+        make
+    
+    - name: Run example
+      run: |
+        ./example_usage
+    
+    - name: Check for warnings
+      run: |
+        make clean
+        make CFLAGS="-Wall -Wextra -Werror -O2 -std=c99"
+    
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: build-${{ matrix.os }}-${{ matrix.compiler }}
+        path: |
+          liblm8_modbus.a
+          example_usage
+          lm8_controller
+
+  lint:
+    name: Code Quality Check
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Check formatting
+      run: |
+        # Add formatting check in future
+        echo "Formatting check placeholder"
+    
+    - name: Static analysis
+      run: |
+        # Add static analysis in future
+        echo "Static analysis placeholder"
+
+  documentation:
+    name: Documentation Check
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Check README
+      run: |
+        if [ ! -f README.md ]; then
+          echo "README.md not found"
+          exit 1
+        fi
+        echo "README.md exists"
+    
+    - name: Check LICENSE
+      run: |
+        if [ ! -f LICENSE ]; then
+          echo "LICENSE not found"
+          exit 1
+        fi
+        echo "LICENSE exists"
+    
+    - name: Check documentation files
+      run: |
+        for file in QUICKSTART_TH.md REGISTER_MAP.md CONTRIBUTING.md CHANGELOG.md; do
+          if [ ! -f "$file" ]; then
+            echo "$file not found"
+            exit 1
+          fi
+        done
+        echo "All documentation files exist"
