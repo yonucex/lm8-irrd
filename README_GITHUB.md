@@ -6,6 +6,8 @@
 
 A comprehensive C library for communicating with LM8-IRRD Weighing Controller via Modbus RTU protocol over RS232/RS485.
 
+> **Note:** This library was generated using AI based on the official LM8-IRRD manufacturer's manual and technical documentation.
+
 ## 📋 Table of Contents
 
 - [Features](#features)
